@@ -1,6 +1,6 @@
 Config = {}
 
-Config.Debug = true
+Config.Debug = false
 
 Config.PrimaryColor = '#BEEE11'
 
@@ -264,5 +264,5 @@ Config.ATMs = {
 }
 
 Config.ThemeSettings = {
-    PrimaryColor = '#EE1111'
+    PrimaryColor = '#BEEE11'
 }
