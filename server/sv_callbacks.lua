@@ -362,6 +362,7 @@ RegisterServerCallback("prism-banking:server:upgradeAccountLevel", function(sour
     end
 end)
 
+
 -- Callback: get accounts for ATM mode (with optional specific account number)
 RegisterServerCallback("prism-banking:server:getAtmAccounts", function(source, cb, requestedAccounts)
     local player = GetPlayer(source)
@@ -380,11 +381,16 @@ RegisterServerCallback("prism-banking:server:getAtmAccounts", function(source, c
     local accounts = {}
     local accessibleAccounts = {}
 
-    if #requestedAccounts == 1 then
-        local account = GetBankAccountByAccountNumber(requestedAccounts)
-        local isOwner = account.identifier == identifier
-        if not account.isSociety then
-            table.insert(accessibleAccounts, account)
+    if requestedAccounts and #requestedAccounts == 1 then
+        -- FIX: Extract the actual number from the array before querying
+        local accNumber = type(requestedAccounts[1]) == "table" and requestedAccounts[1][1] or requestedAccounts[1]
+        local account = GetBankAccountByAccountNumber(tonumber(accNumber)) 
+        
+        if account then
+            local isOwner = account.identifier == identifier
+            if not account.isSociety then
+                table.insert(accessibleAccounts, account)
+            end
         end
     else
         accounts = GetBankAccounts(source)
@@ -405,7 +411,7 @@ RegisterServerCallback("prism-banking:server:getAtmAccounts", function(source, c
     end
 
     local playerName
-    if #requestedAccounts == 1 then
+    if requestedAccounts and #requestedAccounts == 1 and accessibleAccounts[1] then
         -- ATM mode: show name of account owner
         playerName = GetPlayerNameByIdentifier(accessibleAccounts[1].identifier)
     else
@@ -453,12 +459,7 @@ RegisterServerCallback("prism-banking:server:getAtmAccounts", function(source, c
     })
 end)
 
--- Callback: reissue a card
-RegisterServerCallback("prism-banking:server:reIssueCard", function(source, cb, accountNumber)
-    cb(ReIssueCard(source, accountNumber))
-end)
-
--- Callback: verify ATM PIN (for card access)
+-- Callback: verify ATM PIN (for card access) WITH MULTI-ACCOUNT FIX
 RegisterServerCallback("prism-banking:server:verifyAtmPin", function(source, cb, enteredPin, accountNumber)
     local player = GetPlayer(source)
     if not player then
@@ -466,12 +467,26 @@ RegisterServerCallback("prism-banking:server:verifyAtmPin", function(source, cb,
         return
     end
 
-    if Config.CardItemConfig.cardStealingEnabled == false and Config.CardItemConfig.cardAsItem then
+    local accounts = GetBankAccounts(source)
+    if not accounts or #accounts == 0 then
+        cb({ success = false, message = Locale.server.no_valid_account })
+        return
+    end
+
+    -- FIX: If NUI passes the account number inside an array, extract it safely
+    if type(accountNumber) == "table" then
+        accountNumber = accountNumber[1]
+    end
+
+    if accountNumber then
+        accountNumber = tonumber(accountNumber)
+    end
+
+    if Config.CardItemConfig.cardStealingEnabled == false and Config.CardItemConfig.cardAsItem and accountNumber then
         -- Check if player owns the account (prevent stolen card usage)
-        local accounts = GetBankAccounts(source)
         local owns = false
         for _, acc in ipairs(accounts) do
-            if acc.accountNumber == accountNumber then
+            if tonumber(acc.accountNumber) == accountNumber then
                 owns = true
                 break
             end
@@ -482,21 +497,37 @@ RegisterServerCallback("prism-banking:server:verifyAtmPin", function(source, cb,
         end
     end
 
-    local account = nil
     local primaryAccount = nil
 
     SyncPrimaryAccountWithFramework(source)
 
-    local accounts = GetBankAccounts(source)
-
     if accountNumber then
-        account = GetBankAccountByAccountNumber(accountNumber)
-        primaryAccount = account
-    else
+        -- Find the specific account requested by the card
         for _, acc in ipairs(accounts) do
-            if acc.primary then
+            if tonumber(acc.accountNumber) == accountNumber then
                 primaryAccount = acc
                 break
+            end
+        end
+    else
+        -- FIX: If no account was specified, check which account matches the entered PIN
+        for _, acc in ipairs(accounts) do
+            if tonumber(acc.pin) == tonumber(enteredPin) then
+                primaryAccount = acc
+                break
+            end
+        end
+        
+        -- Fallback if the PIN doesn't match yet
+        if not primaryAccount then
+            for _, acc in ipairs(accounts) do
+                if acc.primary then
+                    primaryAccount = acc
+                    break
+                end
+            end
+            if not primaryAccount then
+                primaryAccount = accounts[1]
             end
         end
     end
@@ -506,7 +537,7 @@ RegisterServerCallback("prism-banking:server:verifyAtmPin", function(source, cb,
         return
     end
 
-    if primaryAccount.pin == tonumber(enteredPin) then
+    if tonumber(primaryAccount.pin) == tonumber(enteredPin) then
         cb({ success = true, message = Locale.server.pin_verified, accountCount = #accounts })
     else
         TriggerClientEvent("prism-banking:client:sendNotification", source, Locale.server.atm_error, Locale.server.incorrect_pin)

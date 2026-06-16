@@ -1,6 +1,6 @@
 Config = {}
 
-Config.Debug = false
+Config.Debug = true
 
 Config.PrimaryColor = '#BEEE11'
 
@@ -26,7 +26,7 @@ Config.PinChangeCost = 500 -- Cost to change PIN
 Config.ReIssueCardCost = 500 -- Cost to reissue a card
 
 Config.CardItemConfig = { -- ( Need to configure in sv_customize.lua )
-    cardAsItem = true, -- Set to true to use card as item, false to use card as money ( only supports inventory system with metadata )
+    cardAsItem = false, -- Set to true to use card as item, false to use card as money ( only supports inventory system with metadata )
     cardItemName = 'bank_card', -- Item name for the bank card
 
     -- Card Stealing Configuration
@@ -37,7 +37,7 @@ Config.CardItemConfig = { -- ( Need to configure in sv_customize.lua )
 
 Config.phoneNotification = {
     enabled = true, -- Enable/disable phone notifications
-    phone_resourcename = 'lb-phone'
+    phone_resourcename = 'lb_phone'
 }
 
 -- Interest System Configuration
@@ -45,7 +45,7 @@ Config.InterestSystem = {
     enabled = true, -- Enable/disable interest system
     intervalType = 'hour', -- 'day', 'hour', or 'month'
     intervalAmount = 1, -- Check every X days/hours/months
-    minBalance = 1000, -- Minimum balance required to earn interest
+    minBalance = 10000, -- Minimum balance required to earn interest
     maxInterest = 50000 -- Maximum interest that can be earned per interval
 }
 
@@ -224,7 +224,7 @@ Config.Peds = {
 Config.Banks = {
     {
         pedCoords = vec4(149.3990, -1042.1342, 28.3680, 335.4363),
-        InteractionCoords = vector3(150.1159, -1040.7085, 29.3741),
+        InteractionCoords = vector3(149.46, -1041.63, 29.56),
         bankName = "Fleeca Bank",
     },
     {
@@ -248,6 +248,8 @@ Config.Banks = {
         bankName = "Fleeca Bank",
     }
 }
+
+
 
 -- ATM Configuration
 Config.ATMs = {

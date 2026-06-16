@@ -1607,3 +1607,38 @@ function ApplyTransactionTax(source, amount, transactionType, cardType)
 
     return amount, 0, "No tax applied"
 end
+
+-- Add this to the bottom of server/sv_functions.lua
+
+function AddItemToInventory(source, accountNumber)
+    local player = GetPlayer(source)
+    if not player then return end
+
+    -- Define the item name (Make sure this matches your shared items config!)
+    local itemName = "bank_card" 
+
+    -- 1. Check for ox_inventory (Highly Recommended for Metadata)
+    if GetResourceState('ox_inventory') == 'started' then
+        exports.ox_inventory:AddItem(source, itemName, 1, {
+            accountNumber = accountNumber,
+            description = "Account Number: " .. tostring(accountNumber)
+        })
+        return
+    end
+
+    -- 2. Fallback for QBCore Default Inventory
+    if Config.Framework == "qb" or Config.Framework == "qbx" then
+        local info = {
+            accountNumber = accountNumber
+        }
+        player.Functions.AddItem(itemName, 1, false, info)
+        TriggerClientEvent('inventory:client:ItemBox', source, QBCore.Shared.Items[itemName], "add")
+        return
+    end
+
+    -- 3. Fallback for ESX Default Inventory (No metadata support by default)
+    if Config.Framework == "esx" then
+        player.addInventoryItem(itemName, 1)
+        return
+    end
+end
