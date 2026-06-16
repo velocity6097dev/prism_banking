@@ -1,0 +1,66 @@
+{
+    "PXN26739": {
+        "transactions": [
+            {
+                "transactionType": "deposit",
+                "Spendtype": "cash",
+                "description": "Initial deposit when creating bank account",
+                "amount": 16659286.0,
+                "name": "Account Created",
+                "timestamp": 1781605747
+            },
+            {
+                "transactionType": "withdraw",
+                "Spendtype": "cash",
+                "description": "Cash withdrawn from bank account",
+                "amount": 1000,
+                "name": "Bank Withdrawal",
+                "timestamp": 1781605824
+            },
+            {
+                "transactionType": "withdraw",
+                "Spendtype": "cash",
+                "description": "Cash withdrawn from bank account",
+                "amount": 1000,
+                "name": "Bank Withdrawal",
+                "timestamp": 1781605833
+            },
+            {
+                "transactionType": "deposit",
+                "Spendtype": "cash",
+                "description": "Cash deposited to bank account",
+                "amount": 3731,
+                "name": "Bank Deposit",
+                "timestamp": 1781605845
+            },
+            {
+                "transactionType": "deposit",
+                "Spendtype": "interest",
+                "description": "Interest earned on account balance",
+                "amount": 16328,
+                "name": "Interest Earned",
+                "timestamp": 1781606078
+            },
+            {
+                "transactionType": "withdraw",
+                "Spendtype": "cash",
+                "timestamp": 1781606104,
+                "amount": 3000,
+                "name": "Bank Withdrawal",
+                "description": "Cash withdrawn from bank account"
+            }
+        ]
+    },
+    "PCY11530": {
+        "transactions": [
+            {
+                "transactionType": "deposit",
+                "Spendtype": "cash",
+                "timestamp": 1781617584,
+                "amount": 11450,
+                "description": "Initial deposit when creating bank account",
+                "name": "Account Created"
+            }
+        ]
+    }
+}
